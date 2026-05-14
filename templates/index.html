@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="card">
+  <form method="get" action="{{ url_for('web.index') }}">
+    <label for="q" class="muted" style="font-size: 0.85rem;">
+      Search a stop by name or by stop_id
+    </label>
+    <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;">
+      <input type="search" id="q" name="q" value="{{ query }}"
+             placeholder="e.g. Termini, Colosseo, 70172" autofocus>
+      <button type="submit">Search</button>
+    </div>
+  </form>
+</div>
+
+{% if query %}
+  <div class="card">
+    {% if stops %}
+      <table>
+        <thead>
+          <tr><th>Stop</th><th>ID</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for s in stops %}
+            <tr>
+              <td>{{ s.stop_name }}</td>
+              <td class="muted"><code>{{ s.stop_id }}</code></td>
+              <td><a href="{{ url_for('web.stop_detail', stop_id=s.stop_id) }}">live →</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty">No stops match “{{ query }}”.</div>
+    {% endif %}
+  </div>
+{% endif %}
+
+<div class="card">
+  <strong>Status</strong><br>
+  <span class="muted">
+    {{ "{:,}".format(total_stops) }} stops · {{ "{:,}".format(total_routes) }} routes loaded.
+    {% if last_update %}
+      Latest GTFS-RT prediction observed at
+      <code>{{ last_update.strftime('%Y-%m-%d %H:%M:%S UTC') }}</code>.
+    {% else %}
+      No GTFS-RT data ingested yet — run <code>flask --app app poll-rt</code>.
+    {% endif %}
+  </span>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block head %}
+<meta http-equiv="refresh" content="30">
+{% endblock %}
+
+{% block body %}
+<p class="muted" style="margin-top: 0;">
+  <a href="{{ url_for('web.index') }}">← search</a>
+</p>
+
+{% if stop is none %}
+  <div class="card empty">Stop not found.</div>
+{% else %}
+  <div class="card">
+    <h2 style="margin: 0 0 0.25rem; font-size: 1.1rem;">{{ stop.stop_name }}</h2>
+    <span class="muted">
+      stop_id <code>{{ stop.stop_id }}</code>
+      {% if stop.stop_lat and stop.stop_lon %}
+        · {{ "%.5f"|format(stop.stop_lat) }}, {{ "%.5f"|format(stop.stop_lon) }}
+      {% endif %}
+    </span>
+  </div>
+
+  <div class="card">
+    {% if departures %}
+      <table>
+        <thead>
+          <tr>
+            <th>Route</th>
+            <th>Headsign</th>
+            <th>ETA</th>
+            <th>Delay</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in departures %}
+            <tr>
+              <td><span class="pill">{{ d.route_short_name }}</span></td>
+              <td>
+                {{ d.headsign }}
+                {% if d.route_long_name %}
+                  <br><span class="muted" style="font-size: 0.8rem;">{{ d.route_long_name }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if d.eta %}
+                  {{ d.eta.strftime('%H:%M:%S') }}
+                {% else %}—{% endif %}
+              </td>
+              <td>
+                {% if d.delay_text == 'on time' %}
+                  <span class="pill pill-good">{{ d.delay_text }}</span>
+                {% elif '+' in d.delay_text %}
+                  <span class="pill pill-bad">{{ d.delay_text }}</span>
+                {% else %}
+                  <span class="pill">{{ d.delay_text }}</span>
+                {% endif %}
+                {% if d.schedule_relationship and d.schedule_relationship != 'SCHEDULED' %}
+                  <br><span class="muted" style="font-size: 0.75rem;">
+                    {{ d.schedule_relationship }}
+                  </span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty">
+        No live predictions for this stop right now.<br>
+        <span style="font-size: 0.85rem;">
+          The poller may not have run yet, or no trips are due in the
+          GTFS-RT horizon.
+        </span>
+      </div>
+    {% endif %}
+  </div>
+
+  <p class="muted" style="font-size: 0.85rem; text-align: center;">
+    Auto-refreshing every 30 s.
+  </p>
+{% endif %}
+{% endblock %}

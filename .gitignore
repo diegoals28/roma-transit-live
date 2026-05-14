@@ -1,0 +1,32 @@
+__pycache__/
+*.pyc
+*.pyo
+*.so
+
+# Local databases (never commit real data)
+*.db
+*.sqlite
+*.sqlite3
+
+# Downloaded GTFS payloads (regenerable, don't commit)
+*.zip
+*.pb
+gtfs_data/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Virtualenvs
+.venv/
+venv/
+env/
+
+# Editor & OS junk
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+instance/
